@@ -1,0 +1,5 @@
+great_expectations>=1.0,<2.0   
+pyspark>=3.5                   
+pyyaml
+# Step 1 only (discovery):
+databuck-spark-sdk==0.5.44
