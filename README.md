@@ -1,51 +1,54 @@
-# DataBuck SDK rules in a Great Expectations pipeline
+# DataBuck SDK + Great Expectations
 
-Companion code for the article **Using DataBuck SDK to Discover Rules for Great Expectations**.
+Discover data quality rules automatically with the **DataBuck SDK**, optionally review them, and run them as **Great Expectations (GX)** validations on your Spark platform.
 
-The flow has two steps:
+## How it works
 
-1. **Discover**: the DataBuck SDK profiles your data and writes data quality rules to a file.
-2. **Convert + run**: those rules are converted into Great Expectations (GX) and executed on the same data.
+1. The DataBuck SDK profiles your dataset, reads optional policy documents for context, and discovers candidate rules.
+2. You can review the rules and keep, edit or remove them.
+3. DataBuck converts the rules into GX Expectations, runs them, applies a quality gate and writes a per-rule report.
 
-## Files
+The same converter and validator library runs on every platform below. Only the setup around it changes: storage, secrets, job configuration and how dependencies are attached.
 
-| File | What it is |
-|---|---|
-| `databuck_to_gx.ipynb` | The whole flow in one notebook (Databricks): settings, discover, convert, run, results, quality gate. |
-| `databuck_gx.py` | The converter and runner. Keep it in the same folder as the notebook. |
-| `requirements.txt` | Python dependencies. |
+## Choose your platform
 
-## How to use it
+| Folder | Platform | Status |
+|---|---|---|
+| [`databricks/`](databricks/) | Databricks | Available |
+| [`aws-glue/`](aws-glue/) | AWS Glue (Spark) with Amazon S3 and AWS Secrets Manager | Available |
+| [`gcp-dataproc/`](gcp-dataproc/) | Google Cloud Dataproc Serverless with Cloud Composer | In progress |
 
-1. Clone this repo into a Databricks Git folder (or upload the two files next to each other).
-2. Open `databuck_to_gx.ipynb` and edit the **Settings** cell: your data path, where the rules file should be written, the DataBuck SDK jar path and a Databricks secret scope for the Gemini key.
-3. Run all cells.
+Each folder has its own README with the setup steps for that platform.
 
-Already have a rules file? Skip step 1 (the `DataBuck.discover` cell) and point `RULES_PATH` at your file. Step 2 only needs GX, PySpark and PyYAML.
+## Repository layout
 
-### Two ways to run the rules (the `ENGINE` setting)
-
-* `boolean_columns` (default): Spark evaluates every rule once into a True/False column and GX checks them. Fastest; keeps DataBuck's SQL as written.
-* `builtin`: rules become real GX Expectations when the translation is exact; the rest run as custom SQL (`UnexpectedRowsExpectation`). Slower, but reads like a normal GX suite.
-
-In both modes **a NULL result counts as a violation**, exactly as in DataBuck.
-
-## Using it outside the notebook
-
-```python
-from databuck_gx import DataBuckGXValidator, GateConfig
-
-report = DataBuckGXValidator("discovered_rules.json", config=GateConfig()).run(df, engine="boolean_columns")
-display(report.to_spark())      # one row per rule: status, invalid rows, gate breach
-report.raise_if_breached()      # fail a job when a "fail"-severity rule is breached
+```
+databuck-gx/
+├── common/           Shared converter and validator library (databuck_gx_lib.py)
+├── databricks/       Databricks setup
+├── aws-glue/         AWS Glue setup
+└── gcp-dataproc/     Google Cloud Dataproc setup
 ```
 
-## Good to know
+## Shared library
 
-* **Never commit API keys.** The notebook reads the Gemini key from a Databricks secret. If a key was ever pasted into code, revoke and re-issue it.
-* Rules are Spark SQL and are executed against your data. Only run rules files you generated yourself and reviewed.
-* Discovered rules are candidates. Review them before using them as a production gate.
-* Tested with Great Expectations 1.24.1 and Spark 4.0.0.
+`common/databuck_gx_lib.py` converts DataBuck rules into GX Expectations and runs them (`DataBuckGXValidator`, `GateConfig`). It is the single source of truth: fix or extend it in `common/` and every platform picks up the change. Each platform README explains how to attach it to that platform's jobs.
+
+## Requirements
+
+- The DataBuck SDK (`databuck-spark-sdk`) and its jar
+- Great Expectations 1.x
+- An LLM API key if you use policy documents as context during discovery
+
+## Articles
+
+- Using the DataBuck SDK to Discover Rules for Great Expectations (Databricks): https://discourse.greatexpectations.io/t/using-databuck-sdk-to-discover-rules-for-great-expectations/2406
+- Enhancing AWS Glue Data Quality Pipelines with Context-Aware Rule Discovery for Great Expectations: *link to be added*
 
 ## License
 
+Add the license that FirstEigen approves for this repository.
+
+---
+
+DataBuck is developed by [FirstEigen](https://firsteigen.com/).

@@ -1,0 +1,17 @@
+{
+  "--additional-python-modules": "great-expectations==<EXACT_GX_VERSION>,pyyaml,databuck-spark-sdk==0.5.44",
+  "--extra-py-files": "s3://<BUCKET>/libs/databuck_gx_lib.py",
+  "--extra-jars": "s3://<BUCKET>/libs/databuck-spark-sdk.jar",
+  "--sdk_jar_s3_path": "s3://<BUCKET>/libs/databuck-spark-sdk.jar",
+  "--source_path": "s3://<BUCKET>/data/aml.csv",
+  "--output_path": "s3://<BUCKET>/results",
+  "--rules_source": "sdk",
+  "--rules_path": "s3://<BUCKET>/rules/aml_rules.json",
+  "--dataset_name": "aml",
+  "--domain_name": "banking",
+  "--pdf_s3_prefix": "s3://<BUCKET>/policies/",
+  "--gemini_secret_id": "databuck/gemini",
+  "--engine": "builtin",
+  "--discover_only": "false",
+  "--fail_on_breach": "false"
+}

@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadInputs",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::<BUCKET>/data/*",
+        "arn:aws:s3:::<BUCKET>/policies/*",
+        "arn:aws:s3:::<BUCKET>/libs/*",
+        "arn:aws:s3:::<BUCKET>/scripts/*",
+        "arn:aws:s3:::<BUCKET>/rules/*"
+      ]
+    },
+    {
+      "Sid": "WriteRulesAndResults",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject"],
+      "Resource": [
+        "arn:aws:s3:::<BUCKET>/rules/*",
+        "arn:aws:s3:::<BUCKET>/results/*"
+      ]
+    },
+    {
+      "Sid": "ListBucket",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::<BUCKET>"
+    },
+    {
+      "Sid": "ReadLlmApiKey",
+      "Effect": "Allow",
+      "Action": ["secretsmanager:GetSecretValue"],
+      "Resource": "arn:aws:secretsmanager:<REGION>:<ACCOUNT_ID>:secret:databuck/gemini-*"
+    }
+  ]
+}
