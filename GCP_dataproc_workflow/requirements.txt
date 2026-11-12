@@ -1,0 +1,7 @@
+# Packages installed into the container image.
+great-expectations==1.x.y   # pin one exact 1.x version (set before building the image)
+databuck-spark-sdk==0.5.44               # pip name; the code imports it as: from databuck import DataBuck
+pyyaml
+google-cloud-storage
+google-cloud-secret-manager
+# pyspark is provided by the Dataproc runtime: do NOT install it.
