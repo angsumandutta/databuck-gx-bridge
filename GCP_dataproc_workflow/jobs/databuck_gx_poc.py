@@ -1,6 +1,5 @@
 """
 Dataproc job: discover rules with the DataBuck SDK, convert them to Great Expectations and run them.
-
 Step 1: DataBuck SDK discovers rules (optionally with Gemini + policy PDFs) and writes them to Cloud Storage.
 Step 2: Reads them back, converts to Great Expectations and runs them. Reports go to Cloud Storage.
 (--rules_source=gcs skips discovery and reads an existing rules file instead.)
