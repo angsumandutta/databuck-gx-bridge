@@ -1,0 +1,35 @@
+{
+  "warn": {
+    "BuckGPT_Rule_001": "NOT COALESCE((LoanAmount < 1000 OR LoanAmount > 35000), FALSE)"
+  },
+  "drop": {
+    "BuckGPT_Rule_002": "NOT COALESCE((SettlementDate <= TransactionDate), FALSE)",
+    "BuckGPT_Rule_006": "NOT COALESCE((Country IS NOT NULL AND Country NOT IN ('USA', 'CANADA', 'UK', 'IN')), FALSE)",
+    "BuckGPT_Rule_007": "NOT COALESCE((LOB IS NOT NULL AND LOB NOT IN ('InvestmentBanking', 'Retail', 'PrivateEquity')), FALSE)",
+    "BuckGPT_Rule_008": "NOT COALESCE((Entity IS NOT NULL AND Entity NOT IN ('EN1', 'EN2', 'EN3')), FALSE)",
+    "BuckGPT_Rule_010": "NOT COALESCE((CollateralAmount IS NOT NULL AND CollateralAmount < 0), FALSE)",
+    "BuckGPT_Rule_011": "NOT COALESCE((TransactionDate IS NOT NULL AND TransactionDate > CURRENT_DATE()), FALSE)",
+    "BuckGPT_Rule_012": "NOT COALESCE((SettlementDate IS NOT NULL AND SettlementDate > CURRENT_DATE()), FALSE)",
+    "BuckGPT_Rule_013": "NOT COALESCE((Loanclass IS NOT NULL AND Loanclass NOT IN ('8', '30', '1', '7_cmb', 'nxt', '2', '5', '7', '6', '99', '9', '6_jes', '60', '3', '70', '4')), FALSE)",
+    "BuckGPT_Rule_017": "NOT COALESCE((CustomerPassport IS NOT NULL AND PassportExpiryDate IS NULL), FALSE)",
+    "BuckGPT_Rule_018": "NOT COALESCE((PassportExpiryDate IS NOT NULL AND CustomerPassport IS NULL), FALSE)"
+  },
+  "fail": {
+    "not_null_transactionid": "`TransactionID` IS NOT NULL",
+    "not_null_customerid": "`CustomerID` IS NOT NULL",
+    "not_null_loanamount": "`LoanAmount` IS NOT NULL",
+    "not_null_interestrate": "`InterestRate` IS NOT NULL"
+  },
+  "dataset_checks": [
+    {
+      "name": "BuckGPT_Rule_003",
+      "description": "Ensures that each transaction has a unique identifier.",
+      "source_document": "BuckGPT_Intel",
+      "reference_context": "BuckGPT_Intel: Each banking transaction must have a unique identifier for tracking and audit purposes.",
+      "columns": [
+        "TransactionID"
+      ],
+      "sql": "SELECT `TransactionID`, COUNT(*) AS duplicate_count FROM {{DATAFRAME}} WHERE `TransactionID` IS NOT NULL GROUP BY `TransactionID` HAVING COUNT(*) > 1"
+    }
+  ]
+}

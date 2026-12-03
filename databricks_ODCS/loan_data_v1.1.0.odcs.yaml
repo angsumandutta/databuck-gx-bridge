@@ -1,0 +1,227 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: databuck_test_mart.db_sdk.loan_data
+name: loan_data
+version: 1.1.0
+status: active
+description:
+  purpose: Contract for databuck_test_mart.db_sdk.loan_data, rules discovered by DataBuck
+team:
+- username: tst-platform@example.com
+  role: owner
+servers:
+- server: databricks
+  type: databricks
+  catalog: databuck_test_mart
+  schema: db_sdk
+schema:
+- name: loan_data
+  physicalType: table
+  physicalName: databuck_test_mart.db_sdk.loan_data
+  properties:
+  - name: TransactionID
+    logicalType: integer
+    physicalType: bigint
+    required: false
+    primaryKey: true
+    unique: true
+    quality:
+    - name: not_null_transactionid
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (`TransactionID` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: CustomerID
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: not_null_customerid
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (`CustomerID` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: PassportExpiryDate
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: Country
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: LOB
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: CustomerPassport
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: Entity
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: LoanAmount
+    logicalType: integer
+    physicalType: bigint
+    required: false
+    quality:
+    - name: not_null_loanamount
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (`LoanAmount` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: InterestRate
+    logicalType: number
+    physicalType: double
+    required: false
+    quality:
+    - name: not_null_interestrate
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (`InterestRate` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: CollateralAmount
+    logicalType: integer
+    physicalType: bigint
+    required: false
+  - name: TransactionDate
+    logicalType: date
+    physicalType: date
+    required: false
+  - name: SettlementDate
+    logicalType: date
+    physicalType: date
+    required: false
+  - name: Loanclass
+    logicalType: string
+    physicalType: string
+    required: false
+  quality:
+  - name: BuckGPT_Rule_002
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((SettlementDate <= TransactionDate), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_006
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((Country IS NOT NULL AND Country NOT IN ('USA', 'CANADA', 'UK', 'IN')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_007
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((LOB IS NOT NULL AND LOB NOT IN ('InvestmentBanking', 'Retail', 'PrivateEquity')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_008
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((Entity IS NOT NULL AND Entity NOT IN ('EN1', 'EN2', 'EN3')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_010
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((CollateralAmount IS NOT NULL AND CollateralAmount < 0), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_011
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((TransactionDate IS NOT NULL AND TransactionDate > CURRENT_DATE()), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_012
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((SettlementDate IS NOT NULL AND SettlementDate > CURRENT_DATE()), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_013
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((Loanclass IS NOT NULL AND Loanclass NOT IN ('8', '30', '1', '7_cmb', 'nxt', '2', '5', '7', '6', '99', '9', '6_jes', '60', '3', '70', '4')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_017
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((CustomerPassport IS NOT NULL AND PassportExpiryDate IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_018
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((PassportExpiryDate IS NOT NULL AND CustomerPassport IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_001
+    type: sql
+    dimension: accuracy
+    severity: warning
+    query: SELECT COUNT(*) FROM databuck_test_mart.db_sdk.loan_data WHERE NOT (NOT COALESCE((LoanAmount < 1000 OR LoanAmount > 35000), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: warn
+  - name: BuckGPT_Rule_003
+    description: Ensures that each transaction has a unique identifier.
+    type: sql
+    dimension: uniqueness
+    severity: error
+    query: SELECT COUNT(*) FROM (SELECT `TransactionID`, COUNT(*) AS duplicate_count FROM databuck_test_mart.db_sdk.loan_data WHERE `TransactionID` IS NOT NULL GROUP BY `TransactionID` HAVING COUNT(*) > 1) violations
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: dataset_check
+    - property: source
+      value: BuckGPT_Intel
