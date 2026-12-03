@@ -16,7 +16,7 @@ The same converter and validator library runs on every platform below. Only the 
 |---|---|---|
 | [`databricks/`](databricks/) | Databricks | Available |
 | [`aws-glue/`](aws-glue/) | AWS Glue (Spark) with Amazon S3 and AWS Secrets Manager | Available |
-| [`gcp-dataproc/`](gcp-dataproc/) | Google Cloud Dataproc Serverless with Cloud Composer | In progress |
+| [`gcp-dataproc/`](gcp-dataproc/) | Google Cloud Dataproc Serverless with Cloud Composer | Available |
 
 Each folder has its own README with the setup steps for that platform.
 
