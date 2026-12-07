@@ -1,0 +1,1140 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: main.aml.aml_transactions
+name: aml_transactions
+version: 1.0.0
+status: active
+description:
+  purpose: Contract for main.aml.aml_transactions, rules discovered by DataBuck
+team:
+- username: data-owner@example.com
+  role: owner
+servers:
+- server: databricks
+  type: databricks
+  catalog: main
+  schema: aml
+schema:
+- name: aml_transactions
+  physicalType: table
+  physicalName: main.aml.aml_transactions
+  properties:
+  - name: transaction_id
+    logicalType: string
+    physicalType: string
+    required: false
+    primaryKey: true
+    unique: true
+    quality:
+    - name: valid_pattern_transaction_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_id` IS NULL OR TRIM(CAST(`transaction_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`transaction_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA##########'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: customer_id
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_customer_id
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_id` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+    - name: valid_pattern_customer_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_id` IS NULL OR TRIM(CAST(`customer_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`customer_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA#######'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: fail
+  - name: account_id
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_account_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`account_id` IS NULL OR TRIM(CAST(`account_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`account_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA#########'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_timestamp
+    logicalType: date
+    physicalType: timestamp
+    required: false
+  - name: transaction_date
+    logicalType: date
+    physicalType: date
+    required: true
+    quality:
+    - name: not_null_transaction_date
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_date` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_date_transaction_date
+      type: sql
+      dimension: accuracy
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_date` IS NULL OR TRY_TO_TIMESTAMP(CAST(`transaction_date` AS STRING), 'yyyy-MM-dd') IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_type
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_transaction_type
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_type` IS NULL OR TRIM(CAST(`transaction_type` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`transaction_type` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAAAAAAA', 'AAAA_AAAAAAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_direction
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_transaction_direction
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_direction` IS NULL OR TRIM(CAST(`transaction_direction` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`transaction_direction` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAAAAA', 'AAAAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_transaction_direction
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_direction` IS NULL OR LENGTH(CAST(`transaction_direction` AS STRING)) IN (5, 6))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_channel
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_transaction_channel
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_channel` IS NULL OR TRIM(CAST(`transaction_channel` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`transaction_channel` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAAAAA', 'AAAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_amount
+    logicalType: number
+    physicalType: double
+    required: false
+  - name: currency_code
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_currency_code
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`currency_code` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_pattern_currency_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`currency_code` IS NULL OR TRIM(CAST(`currency_code` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`currency_code` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_currency_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`currency_code` IS NULL OR LENGTH(CAST(`currency_code` AS STRING)) IN (3))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: exchange_rate_to_usd
+    logicalType: number
+    physicalType: double
+    required: true
+    quality:
+    - name: not_null_exchange_rate_to_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`exchange_rate_to_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_amount_usd
+    logicalType: number
+    physicalType: double
+    required: true
+    quality:
+    - name: not_null_transaction_amount_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_amount_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: origin_country_code
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_origin_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`origin_country_code` IS NULL OR TRIM(CAST(`origin_country_code` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`origin_country_code` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_origin_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`origin_country_code` IS NULL OR LENGTH(CAST(`origin_country_code` AS STRING)) IN (2))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: destination_country_code
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_destination_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`destination_country_code` IS NULL OR TRIM(CAST(`destination_country_code` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`destination_country_code` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_destination_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`destination_country_code` IS NULL OR LENGTH(CAST(`destination_country_code` AS STRING)) IN (2))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: counterparty_id
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_counterparty_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`counterparty_id` IS NULL OR TRIM(CAST(`counterparty_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`counterparty_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AA########'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: counterparty_account_id
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_counterparty_account_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`counterparty_account_id` IS NULL OR TRIM(CAST(`counterparty_account_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`counterparty_account_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA##########'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: counterparty_bank_id
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_counterparty_bank_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`counterparty_bank_id` IS NULL OR TRIM(CAST(`counterparty_bank_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`counterparty_bank_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAAA###'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_counterparty_bank_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`counterparty_bank_id` IS NULL OR LENGTH(CAST(`counterparty_bank_id` AS STRING)) IN (7))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: customer_type
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_customer_type
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_type` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: customer_age
+    logicalType: integer
+    physicalType: int
+    required: false
+  - name: customer_country_code
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_customer_country_code
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_country_code` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_pattern_customer_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_country_code` IS NULL OR TRIM(CAST(`customer_country_code` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`customer_country_code` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_customer_country_code
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_country_code` IS NULL OR LENGTH(CAST(`customer_country_code` AS STRING)) IN (2))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: occupation_code
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: annual_income_usd
+    logicalType: integer
+    physicalType: int
+    required: true
+    quality:
+    - name: not_null_annual_income_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`annual_income_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: customer_risk_rating
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_customer_risk_rating
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`customer_risk_rating` IS NULL OR TRIM(CAST(`customer_risk_rating` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`customer_risk_rating` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA', 'AAAAAA', 'AAAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: pep_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_pep_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`pep_ind` IS NULL OR TRIM(CAST(`pep_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`pep_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_pep_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`pep_ind` IS NULL OR LENGTH(CAST(`pep_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: sanctions_match_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_sanctions_match_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`sanctions_match_ind` IS NULL OR TRIM(CAST(`sanctions_match_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`sanctions_match_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_sanctions_match_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`sanctions_match_ind` IS NULL OR LENGTH(CAST(`sanctions_match_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: kyc_status
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_length_kyc_status
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`kyc_status` IS NULL OR LENGTH(CAST(`kyc_status` AS STRING)) IN (7, 8))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: kyc_review_date
+    logicalType: date
+    physicalType: date
+    required: false
+  - name: account_open_date
+    logicalType: date
+    physicalType: date
+    required: false
+  - name: account_status
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_account_status
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`account_status` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_account_status
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`account_status` IS NULL OR LENGTH(CAST(`account_status` AS STRING)) IN (6))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: account_type
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_account_type
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`account_type` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: branch_id
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_branch_id
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`branch_id` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_pattern_branch_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`branch_id` IS NULL OR TRIM(CAST(`branch_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`branch_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AA###'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_branch_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`branch_id` IS NULL OR LENGTH(CAST(`branch_id` AS STRING)) IN (5))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: device_id
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_device_id
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`device_id` IS NULL OR TRIM(CAST(`device_id` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`device_id` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAA######'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: ip_address
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_ip_address
+      type: sql
+      dimension: conformity
+      severity: warning
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`ip_address` IS NULL OR TRIM(CAST(`ip_address` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`ip_address` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('###.#.#.###', '###.#.#.##'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: warn
+  - name: source_of_funds_code
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_source_of_funds_code
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`source_of_funds_code` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: payment_purpose_code
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_payment_purpose_code
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`payment_purpose_code` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: cash_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_cash_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`cash_ind` IS NULL OR TRIM(CAST(`cash_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`cash_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_cash_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`cash_ind` IS NULL OR LENGTH(CAST(`cash_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: cross_border_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_cross_border_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`cross_border_ind` IS NULL OR TRIM(CAST(`cross_border_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`cross_border_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_cross_border_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`cross_border_ind` IS NULL OR LENGTH(CAST(`cross_border_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: high_risk_country_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_high_risk_country_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`high_risk_country_ind` IS NULL OR TRIM(CAST(`high_risk_country_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`high_risk_country_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_high_risk_country_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`high_risk_country_ind` IS NULL OR LENGTH(CAST(`high_risk_country_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: suspicious_activity_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_suspicious_activity_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`suspicious_activity_ind` IS NULL OR TRIM(CAST(`suspicious_activity_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`suspicious_activity_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_suspicious_activity_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`suspicious_activity_ind` IS NULL OR LENGTH(CAST(`suspicious_activity_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: alert_generated_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_alert_generated_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`alert_generated_ind` IS NULL OR TRIM(CAST(`alert_generated_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`alert_generated_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_alert_generated_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`alert_generated_ind` IS NULL OR LENGTH(CAST(`alert_generated_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: alert_id
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: alert_status
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: sar_filed_ind
+    logicalType: string
+    physicalType: string
+    required: false
+    quality:
+    - name: valid_pattern_sar_filed_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`sar_filed_ind` IS NULL OR TRIM(CAST(`sar_filed_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`sar_filed_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_sar_filed_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`sar_filed_ind` IS NULL OR LENGTH(CAST(`sar_filed_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: sar_reference_number
+    logicalType: string
+    physicalType: string
+    required: false
+  - name: opening_balance_usd
+    logicalType: number
+    physicalType: double
+    required: true
+    quality:
+    - name: not_null_opening_balance_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`opening_balance_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: closing_balance_usd
+    logicalType: number
+    physicalType: double
+    required: true
+    quality:
+    - name: not_null_closing_balance_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`closing_balance_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: transaction_fee_usd
+    logicalType: number
+    physicalType: double
+    required: true
+    quality:
+    - name: not_null_transaction_fee_usd
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`transaction_fee_usd` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: reporting_required_ind
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_reporting_required_ind
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`reporting_required_ind` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_pattern_reporting_required_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`reporting_required_ind` IS NULL OR TRIM(CAST(`reporting_required_ind` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`reporting_required_ind` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('A'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_reporting_required_ind
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`reporting_required_ind` IS NULL OR LENGTH(CAST(`reporting_required_ind` AS STRING)) IN (1))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: source_system
+    logicalType: string
+    physicalType: string
+    required: true
+    quality:
+    - name: not_null_source_system
+      type: sql
+      dimension: completeness
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`source_system` IS NOT NULL)
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_pattern_source_system
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`source_system` IS NULL OR TRIM(CAST(`source_system` AS STRING)) = '' OR REGEXP_REPLACE(REGEXP_REPLACE(TRIM(CAST(`source_system` AS STRING)), '[a-zA-Z]', 'A'), '[0-9]', '#') IN ('AAAAAAAAA_AAA'))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+    - name: valid_length_source_system
+      type: sql
+      dimension: conformity
+      severity: error
+      query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (`source_system` IS NULL OR LENGTH(CAST(`source_system` AS STRING)) IN (13))
+      mustBe: 0
+      customProperties:
+      - property: databuckAction
+        value: drop
+  - name: record_updated_timestamp
+    logicalType: date
+    physicalType: timestamp
+    required: false
+  quality:
+  - name: BuckGPT_Rule_015
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((suspicious_activity_ind = 'Y' AND alert_generated_ind = 'N'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_017
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((sar_filed_ind = 'Y' AND alert_generated_ind = 'N'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_019
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((pep_ind = 'Y' AND (customer_risk_rating IS NULL OR customer_risk_rating <> 'HIGH')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_020
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((sanctions_match_ind = 'Y' AND (customer_risk_rating IS NULL OR customer_risk_rating <> 'HIGH')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_021
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((sanctions_match_ind = 'Y' AND account_status = 'ACTIVE'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_023
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((kyc_status IS NOT NULL AND kyc_status <> 'VERIFIED' AND account_status = 'ACTIVE'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: fail
+  - name: BuckGPT_Rule_002
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_timestamp IS NULL OR transaction_date IS NULL OR CAST(transaction_timestamp AS DATE) <> transaction_date), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_004
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((kyc_review_date IS NULL OR transaction_date IS NULL OR kyc_review_date > transaction_date), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_005
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((cross_border_ind = 'Y' AND origin_country_code = destination_country_code), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_006
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((cross_border_ind = 'N' AND origin_country_code <> destination_country_code), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_007
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((alert_generated_ind = 'Y' AND (alert_id IS NULL OR alert_status = 'NOT_APPLICABLE')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_008
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((alert_generated_ind = 'N' AND (alert_id IS NOT NULL OR alert_status <> 'NOT_APPLICABLE')), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_009
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((sar_filed_ind = 'Y' AND sar_reference_number IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_010
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((sar_filed_ind = 'N' AND sar_reference_number IS NOT NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_011
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((kyc_status = 'VERIFIED' AND kyc_review_date IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_012
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_timestamp IS NULL OR account_open_date IS NULL OR transaction_timestamp < account_open_date), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_013
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((cross_border_ind = 'Y' AND (origin_country_code IS NULL OR destination_country_code IS NULL)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_014
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((cross_border_ind = 'N' AND (origin_country_code IS NULL OR destination_country_code IS NULL)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_016
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((alert_generated_ind = 'Y' AND suspicious_activity_ind = 'N'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_018
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((kyc_status = 'VERIFIED' AND (customer_age IS NULL OR customer_age < 18)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_022
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((pep_ind = 'Y' AND account_status = 'ACTIVE'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_024
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((cash_ind = 'Y' AND transaction_channel IS NOT NULL AND transaction_channel <> 'BRANCH'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_025
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_type = 'CASH_DEPOSIT' AND cash_ind = 'N'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_026
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_type = 'CASH_DEPOSIT' AND transaction_direction IS NOT NULL AND transaction_direction <> 'CREDIT'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_027
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_type = 'CASH_DEPOSIT' AND transaction_channel IS NOT NULL AND transaction_channel <> 'BRANCH'), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_028
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((kyc_status = 'VERIFIED' AND customer_risk_rating IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_029
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((account_status = 'ACTIVE' AND account_open_date IS NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_033
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((transaction_channel IN ('ONLINE', 'MOBILE') AND (device_id IS NULL OR ip_address IS NULL)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_034
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((high_risk_country_ind = 'Y' AND (cross_border_ind = 'N' OR origin_country_code = customer_country_code OR destination_country_code = customer_country_code)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_035
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((customer_type IS NOT NULL AND customer_type <> 'INDIVIDUAL' AND customer_age IS NOT NULL), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_036
+    type: sql
+    dimension: accuracy
+    severity: error
+    query: SELECT COUNT(*) FROM main.aml.aml_transactions WHERE NOT (NOT COALESCE((counterparty_id IS NOT NULL AND (counterparty_account_id IS NULL OR counterparty_bank_id IS NULL)), FALSE))
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: drop
+  - name: BuckGPT_Rule_001
+    description: Ensures that each transaction has a unique identifier, which is critical for tracking and auditing individual transactions.
+    type: sql
+    dimension: uniqueness
+    severity: error
+    query: SELECT COUNT(*) FROM (SELECT `transaction_id`, COUNT(*) AS duplicate_count FROM main.aml.aml_transactions WHERE `transaction_id` IS NOT NULL GROUP BY `transaction_id` HAVING COUNT(*) > 1) violations
+    mustBe: 0
+    customProperties:
+    - property: databuckAction
+      value: dataset_check
+    - property: source
+      value: BuckGPT_Intel
