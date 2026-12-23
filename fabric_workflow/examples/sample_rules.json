@@ -1,0 +1,18 @@
+{
+  "fail": {
+    "BuckGPT_Rule_021": "NOT COALESCE((sanctions_match_ind = 'Y' AND account_status = 'ACTIVE'), FALSE)"
+  },
+  "warn": {},
+  "drop": {
+    "not_null_transaction_date": "`transaction_date` IS NOT NULL",
+    "BuckGPT_Rule_009": "NOT COALESCE((sar_filed_ind = 'Y' AND sar_reference_number IS NULL), FALSE)"
+  },
+  "dataset_checks": [
+    {
+      "name": "BuckGPT_Rule_001",
+      "description": "Ensures that each transaction has a unique identifier, which is critical for tracking and auditing individual transactions.",
+      "columns": ["transaction_id"],
+      "sql": "SELECT `transaction_id`, COUNT(*) AS duplicate_count FROM {{DATAFRAME}} WHERE `transaction_id` IS NOT NULL GROUP BY `transaction_id` HAVING COUNT(*) > 1"
+    }
+  ]
+}
